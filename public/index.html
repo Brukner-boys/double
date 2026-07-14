@@ -7,50 +7,55 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- מתג שפה קבוע בפינה -->
+  <button id="langToggle" class="lang-toggle">English</button>
+
   <div id="app">
 
     <!-- מסך בית -->
     <section id="screen-home" class="screen active">
-      <h1 class="logo">דאבל <span>🎯</span></h1>
-      <p class="tagline">מצאו את הסמל המשותף — הכי מהר!</p>
+      <h1 class="logo"><span data-i18n="appName">דאבל</span> <span>🎯</span></h1>
+      <p class="tagline" data-i18n="tagline">מצאו את הסמל המשותף — הכי מהר!</p>
 
       <div class="card-box">
-        <label>השם שלך</label>
-        <input id="nameInput" type="text" maxlength="16" placeholder="הכניסו שם..." />
+        <label data-i18n="yourName">השם שלך</label>
+        <input id="nameInput" type="text" maxlength="16" data-i18n-ph="namePlaceholder" placeholder="הכניסו שם..." />
 
-        <button id="createBtn" class="btn primary">צור חדר חדש</button>
+        <button id="createBtn" class="btn primary" data-i18n="createRoom">צור חדר חדש</button>
 
-        <div class="divider">או</div>
+        <div class="divider" data-i18n="or">או</div>
 
         <div class="join-row">
-          <input id="codeInput" type="text" maxlength="4" placeholder="קוד חדר" class="code-input" />
-          <button id="joinBtn" class="btn">הצטרף</button>
+          <input id="codeInput" type="text" maxlength="4" data-i18n-ph="roomCodePlaceholder" placeholder="קוד חדר" class="code-input" />
+          <button id="joinBtn" class="btn" data-i18n="join">הצטרף</button>
         </div>
         <p id="homeError" class="error"></p>
       </div>
+
+      <button id="howToBtn" class="btn ghost" data-i18n="howToPlay">איך משחקים?</button>
     </section>
 
     <!-- לובי -->
     <section id="screen-lobby" class="screen">
-      <h2>חדר משחק</h2>
+      <h2 data-i18n="gameRoom">חדר משחק</h2>
       <div class="room-code-box">
-        קוד החדר: <span id="roomCode" class="room-code">----</span>
-        <button id="copyCodeBtn" class="btn tiny">העתק</button>
+        <span data-i18n="roomCodeLabel">קוד החדר:</span> <span id="roomCode" class="room-code">----</span>
+        <button id="copyCodeBtn" class="btn tiny" data-i18n="copy">העתק</button>
       </div>
-      <p class="hint">שתפו את הקוד עם חברים כדי שיצטרפו</p>
+      <p class="hint" data-i18n="shareHint">שתפו את הקוד עם חברים כדי שיצטרפו</p>
 
-      <h3>שחקנים בחדר</h3>
+      <h3 data-i18n="playersInRoom">שחקנים בחדר</h3>
       <ul id="lobbyPlayers" class="player-list"></ul>
 
-      <button id="startBtn" class="btn primary" disabled>התחל משחק</button>
-      <p id="waitHostMsg" class="hint" hidden>ממתינים שהמארח יתחיל...</p>
-      <button id="leaveBtn" class="btn ghost">יציאה</button>
+      <button id="startBtn" class="btn primary" disabled data-i18n="startGame">התחל משחק</button>
+      <p id="waitHostMsg" class="hint" hidden data-i18n="waitHost">ממתינים שהמארח יתחיל...</p>
+      <button id="leaveBtn" class="btn ghost" data-i18n="leave">יציאה</button>
     </section>
 
     <!-- משחק -->
     <section id="screen-game" class="screen">
       <div class="game-top">
-        <div id="statusMsg" class="status">מצאו את הסמל המשותף!</div>
+        <div id="statusMsg" class="status" data-i18n="findMatch">מצאו את הסמל המשותף!</div>
         <div id="scoreboard" class="scoreboard"></div>
       </div>
 
@@ -65,17 +70,39 @@
 
     <!-- סיום -->
     <section id="screen-end" class="screen">
-      <h2 id="endTitle">🏆 המשחק נגמר!</h2>
+      <h2 id="endTitle" data-i18n="gameOverTitle">🏆 המשחק נגמר!</h2>
       <div id="winnerBox" class="winner-box"></div>
       <ul id="finalScores" class="player-list"></ul>
-      <button id="playAgainBtn" class="btn primary">שחקו שוב</button>
-      <p id="waitHostEnd" class="hint" hidden>ממתינים שהמארח יתחיל סיבוב חדש...</p>
-      <button id="leaveBtn2" class="btn ghost">חזרה לתפריט</button>
+      <button id="playAgainBtn" class="btn primary" data-i18n="playAgain">שחקו שוב</button>
+      <p id="waitHostEnd" class="hint" hidden data-i18n="waitHostNewRound">ממתינים שהמארח יתחיל סיבוב חדש...</p>
+      <button id="leaveBtn2" class="btn ghost" data-i18n="backToMenu">חזרה לתפריט</button>
     </section>
 
   </div>
 
+  <!-- מסך הוראות (חלון קופץ) -->
+  <div id="howToModal" class="modal-overlay" hidden>
+    <div class="modal">
+      <h2 data-i18n="howToTitle">איך משחקים</h2>
+      <ol class="rules">
+        <li data-i18n="rule1"></li>
+        <li data-i18n="rule2"></li>
+        <li data-i18n="rule3"></li>
+        <li data-i18n="rule4"></li>
+        <li data-i18n="rule5"></li>
+      </ol>
+      <h3 data-i18n="setupTitle">איך מתחילים</h3>
+      <ol class="rules">
+        <li data-i18n="setup1"></li>
+        <li data-i18n="setup2"></li>
+        <li data-i18n="setup3"></li>
+      </ol>
+      <button id="closeHowToBtn" class="btn primary" data-i18n="gotIt">הבנתי, בואו נשחק!</button>
+    </div>
+  </div>
+
   <script src="/socket.io/socket.io.js"></script>
+  <script src="i18n.js"></script>
   <script src="symbols.js"></script>
   <script src="game.js"></script>
 </body>

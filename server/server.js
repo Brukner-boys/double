@@ -115,8 +115,8 @@ io.on('connection', (socket) => {
   socket.on('joinRoom', ({ name, code }, cb) => {
     code = (code || '').toUpperCase().trim();
     const room = rooms.get(code);
-    if (!room) return cb && cb({ ok: false, error: 'קוד חדר לא קיים' });
-    if (room.state !== 'lobby') return cb && cb({ ok: false, error: 'המשחק כבר התחיל' });
+    if (!room) return cb && cb({ ok: false, error: 'roomNotFound' });
+    if (room.state !== 'lobby') return cb && cb({ ok: false, error: 'gameAlreadyStarted' });
     room.players.push({ id: socket.id, name: sanitizeName(name) });
     room.scores[socket.id] = 0;
     socket.join(code);

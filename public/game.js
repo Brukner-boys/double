@@ -5,6 +5,8 @@ let me = { id: null, name: '', isHost: false };
 let roomCode = null;
 let currentCardB = null;   // הקלף שעליו לוחצים
 let lockedUntil = 0;
+let lastRemaining = null;  // כמה קלפים נותרו (לרענון טקסט בהחלפת שפה)
+let roomError = null;      // מפתח שגיאה נוכחי (כדי לתרגם מחדש בהחלפת שפה)
 
 // --- עזרי DOM ---
 const $ = (id) => document.getElementById(id);
@@ -15,12 +17,36 @@ function show(screenId) {
 
 socket.on('connect', () => { me.id = socket.id; });
 
+// ==================== שפה + הוראות ====================
+applyLang(); // החל את השפה השמורה בטעינה
+
+$('langToggle').addEventListener('click', () => {
+  applyLang(currentLang === 'he' ? 'en' : 'he');
+});
+
+$('howToBtn').addEventListener('click', () => ($('howToModal').hidden = false));
+$('closeHowToBtn').addEventListener('click', () => ($('howToModal').hidden = true));
+$('howToModal').addEventListener('click', (e) => {
+  if (e.target.id === 'howToModal') $('howToModal').hidden = true;
+});
+
+// מתורגם מחדש כשמחליפים שפה — מרענן טקסטים דינמיים גלויים
+function onLangChange() {
+  // שגיאה במסך הבית
+  if (roomError) $('homeError').textContent = t(roomError);
+  else $('homeError').textContent = '';
+  // הודעת הסטטוס במשחק (אם נמצאים במשחק פעיל)
+  if (lastRemaining !== null && $('screen-game').classList.contains('active')) {
+    $('statusMsg').textContent = t('cardsLeft', { n: lastRemaining });
+  }
+}
+
 // ==================== מסך בית ====================
 $('createBtn').addEventListener('click', () => {
   const name = $('nameInput').value.trim();
-  if (!name) return showHomeError('הכניסו שם קודם');
+  if (!name) return showHomeError('enterNameFirst');
   socket.emit('createRoom', name, (res) => {
-    if (!res.ok) return showHomeError(res.error || 'שגיאה');
+    if (!res.ok) return showHomeError(res.error || 'genericError');
     me.name = name;
     me.isHost = res.youAreHost;
     roomCode = res.code;
@@ -34,10 +60,10 @@ $('codeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') doJoi
 function doJoin() {
   const name = $('nameInput').value.trim();
   const code = $('codeInput').value.trim().toUpperCase();
-  if (!name) return showHomeError('הכניסו שם קודם');
-  if (code.length !== 4) return showHomeError('קוד חדר הוא 4 תווים');
+  if (!name) return showHomeError('enterNameFirst');
+  if (code.length !== 4) return showHomeError('codeIs4');
   socket.emit('joinRoom', { name, code }, (res) => {
-    if (!res.ok) return showHomeError(res.error || 'שגיאה');
+    if (!res.ok) return showHomeError(res.error || 'genericError');
     me.name = name;
     me.isHost = res.youAreHost;
     roomCode = res.code;
@@ -45,9 +71,14 @@ function doJoin() {
   });
 }
 
-function showHomeError(msg) { $('homeError').textContent = msg; }
+function showHomeError(key) {
+  roomError = key;
+  $('homeError').textContent = t(key);
+}
 
 function enterLobby() {
+  roomError = null;
+  $('homeError').textContent = '';
   $('roomCode').textContent = roomCode;
   show('screen-lobby');
 }
@@ -55,8 +86,8 @@ function enterLobby() {
 // ==================== לובי ====================
 $('copyCodeBtn').addEventListener('click', () => {
   navigator.clipboard && navigator.clipboard.writeText(roomCode);
-  $('copyCodeBtn').textContent = 'הועתק!';
-  setTimeout(() => ($('copyCodeBtn').textContent = 'העתק'), 1500);
+  $('copyCodeBtn').textContent = t('copied');
+  setTimeout(() => ($('copyCodeBtn').textContent = t('copy')), 1500);
 });
 
 $('startBtn').addEventListener('click', () => socket.emit('startGame'));
@@ -93,7 +124,7 @@ function renderLobbyPlayers(players) {
   players.forEach((p) => {
     const li = document.createElement('li');
     if (p.id === me.id) li.classList.add('me');
-    li.innerHTML = `<span>${p.isHost ? '<span class="crown">👑</span> ' : ''}${escapeHtml(p.name)}${p.id === me.id ? ' (אתה)' : ''}</span>`;
+    li.innerHTML = `<span>${p.isHost ? '<span class="crown">👑</span> ' : ''}${escapeHtml(p.name)}${p.id === me.id ? ' ' + t('you') : ''}</span>`;
     ul.appendChild(li);
   });
 }
@@ -109,7 +140,8 @@ socket.on('newPair', (data) => {
   currentCardB = data.cardB;
   lockedUntil = 0;
   $('cardB').classList.remove('locked');
-  $('statusMsg').textContent = `מצאו את הסמל המשותף!  (קלפים שנותרו: ${data.remaining})`;
+  lastRemaining = data.remaining;
+  $('statusMsg').textContent = t('cardsLeft', { n: data.remaining });
   $('feedback').textContent = '';
   $('feedback').className = 'feedback';
   renderCard($('cardA'), data.cardA, false);
@@ -124,10 +156,10 @@ socket.on('roundResult', (data) => {
 
   const fb = $('feedback');
   if (data.winnerId === me.id) {
-    fb.textContent = '✓ כל הכבוד! נקודה לך';
+    fb.textContent = t('correctPick');
     fb.className = 'feedback good';
   } else {
-    fb.textContent = `${data.winnerName} היה מהיר יותר!`;
+    fb.textContent = t('someoneFaster', { name: data.winnerName });
     fb.className = 'feedback bad';
   }
   $('cardB').classList.add('locked'); // נעילת לחיצות עד הזוג הבא
@@ -136,7 +168,7 @@ socket.on('roundResult', (data) => {
 socket.on('wrongPick', (data) => {
   lockedUntil = data.until;
   const fb = $('feedback');
-  fb.textContent = '✗ טעות! המתן רגע...';
+  fb.textContent = t('wrongPick');
   fb.className = 'feedback bad';
   $('cardB').classList.add('locked');
   const remaining = data.until - Date.now();
@@ -229,11 +261,11 @@ socket.on('gameOver', (data) => {
   show('screen-end');
   const winnerBox = $('winnerBox');
   if (data.winners.length === 0) {
-    winnerBox.textContent = 'אין מנצח';
+    winnerBox.textContent = t('noWinner');
   } else if (data.winners.length === 1) {
-    winnerBox.textContent = `🏆 ${data.winners[0]} ניצח!`;
+    winnerBox.textContent = t('winnerSingle', { name: data.winners[0] });
   } else {
-    winnerBox.textContent = `🏆 תיקו: ${data.winners.join(', ')}`;
+    winnerBox.textContent = t('tie', { names: data.winners.join(', ') });
   }
 
   const ul = $('finalScores');

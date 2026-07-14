@@ -12,7 +12,13 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-app.use(express.static(path.join(__dirname, '..', 'public')));
+const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+app.use(express.static(PUBLIC_DIR));
+
+// הגשה מפורשת של דף הבית לנתיב הראשי (חלק מסביבות האירוח לא מגישות index.html אוטומטית ל-"/").
+app.get('/', (req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
+});
 
 // roomCode -> room
 const rooms = new Map();

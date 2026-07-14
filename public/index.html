@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>דאבל אונליין</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- מסך בית -->
+    <section id="screen-home" class="screen active">
+      <h1 class="logo">דאבל <span>🎯</span></h1>
+      <p class="tagline">מצאו את הסמל המשותף — הכי מהר!</p>
+
+      <div class="card-box">
+        <label>השם שלך</label>
+        <input id="nameInput" type="text" maxlength="16" placeholder="הכניסו שם..." />
+
+        <button id="createBtn" class="btn primary">צור חדר חדש</button>
+
+        <div class="divider">או</div>
+
+        <div class="join-row">
+          <input id="codeInput" type="text" maxlength="4" placeholder="קוד חדר" class="code-input" />
+          <button id="joinBtn" class="btn">הצטרף</button>
+        </div>
+        <p id="homeError" class="error"></p>
+      </div>
+    </section>
+
+    <!-- לובי -->
+    <section id="screen-lobby" class="screen">
+      <h2>חדר משחק</h2>
+      <div class="room-code-box">
+        קוד החדר: <span id="roomCode" class="room-code">----</span>
+        <button id="copyCodeBtn" class="btn tiny">העתק</button>
+      </div>
+      <p class="hint">שתפו את הקוד עם חברים כדי שיצטרפו</p>
+
+      <h3>שחקנים בחדר</h3>
+      <ul id="lobbyPlayers" class="player-list"></ul>
+
+      <button id="startBtn" class="btn primary" disabled>התחל משחק</button>
+      <p id="waitHostMsg" class="hint" hidden>ממתינים שהמארח יתחיל...</p>
+      <button id="leaveBtn" class="btn ghost">יציאה</button>
+    </section>
+
+    <!-- משחק -->
+    <section id="screen-game" class="screen">
+      <div class="game-top">
+        <div id="statusMsg" class="status">מצאו את הסמל המשותף!</div>
+        <div id="scoreboard" class="scoreboard"></div>
+      </div>
+
+      <div class="cards-area">
+        <div id="cardA" class="game-card"></div>
+        <div class="vs">VS</div>
+        <div id="cardB" class="game-card clickable"></div>
+      </div>
+
+      <div id="feedback" class="feedback"></div>
+    </section>
+
+    <!-- סיום -->
+    <section id="screen-end" class="screen">
+      <h2 id="endTitle">🏆 המשחק נגמר!</h2>
+      <div id="winnerBox" class="winner-box"></div>
+      <ul id="finalScores" class="player-list"></ul>
+      <button id="playAgainBtn" class="btn primary">שחקו שוב</button>
+      <p id="waitHostEnd" class="hint" hidden>ממתינים שהמארח יתחיל סיבוב חדש...</p>
+      <button id="leaveBtn2" class="btn ghost">חזרה לתפריט</button>
+    </section>
+
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="symbols.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
